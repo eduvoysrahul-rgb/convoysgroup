@@ -4,9 +4,77 @@ const CONFIG = {
   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzLQ9EcG8s2HCO0STHybF2FbNX_-Zwa1N4MYoCWnmtx1q1R_zR1xNDmdX61g1tMZIcX/exec'
 };
 
+// Authentic venture quick-view details derived strictly from brand copy
+const VENTURES = {
+  eduvoys: {
+    num: '01',
+    name: 'Eduvoys',
+    sector: 'Education & Career Development',
+    desc: 'Connecting students and working professionals with educational programs, career guidance, skill development and professional growth opportunities.',
+    points: [
+      'Educational programs aligned to learner goals',
+      'Practical career guidance and direction',
+      'Skill development for students and working professionals',
+      'Long-term professional growth opportunities'
+    ]
+  },
+  'eduvoys-capital': {
+    num: '02',
+    name: 'Eduvoys Capital',
+    sector: 'Finance, Trading & Learning',
+    desc: 'Building a learning-focused financial community around Indian and Forex markets, gold, silver, cryptocurrencies and trading education.',
+    points: [
+      'Indian equity and Forex market learning community',
+      'Precious metals perspectives across gold and silver',
+      'Cryptocurrency market literacy and awareness',
+      'Structured trading education focused on clarity'
+    ]
+  },
+  'eduvoys-india': {
+    num: '03',
+    name: 'Eduvoys India',
+    sector: 'International Education & Global Opportunities',
+    desc: 'Connecting aspiring students with overseas education, international academic programs and global learning opportunities.',
+    points: [
+      'Overseas education pathways for aspiring students',
+      'International academic program guidance',
+      'Global learning and exposure opportunities',
+      'End-to-end clarity for study-abroad journeys'
+    ]
+  },
+  'convoys-estate': {
+    num: '04',
+    name: 'Convoys Estate',
+    sector: 'Real Estate & Property Solutions',
+    desc: 'Exploring opportunities in residential and commercial real estate, property transactions, buying, selling and investments.',
+    points: [
+      'Residential and commercial property opportunities',
+      'Transparent buying and selling support',
+      'Structured real estate transaction pathways',
+      'Long-term property investment exploration'
+    ]
+  }
+};
+
 const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// dark / light theme toggle with persistence
+// Brief luxury entrance curtain (never stalls page load)
+const preloader = document.getElementById('preloader');
+const revealHero = () => {
+  if (preloader) preloader.classList.add('done');
+  document.body.classList.add('ready');
+};
+if (prefersReduced) {
+  revealHero();
+} else {
+  const readyTimer = setTimeout(revealHero, 680);
+  addEventListener('load', () => {
+    clearTimeout(readyTimer);
+    setTimeout(revealHero, 220);
+  }, { once: true });
+}
+
+// Dark / light theme toggle with persistence
 const themeBtn = document.getElementById('themeToggle');
 const themeMeta = document.getElementById('themeColor');
 const applyTheme = theme => {
@@ -19,8 +87,7 @@ const applyTheme = theme => {
   if (themeMeta) themeMeta.setAttribute('content', isLight ? '#f8f4ec' : '#050504');
   try { localStorage.setItem('convoys-theme', theme); } catch {}
 };
-const initialTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-applyTheme(initialTheme);
+applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
 if (themeBtn) {
   themeBtn.addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -28,7 +95,41 @@ if (themeBtn) {
   });
 }
 
-// sticky header, top progress bar & circular back-to-top ring
+// Refined cursor aura (desktop fine pointers only)
+if (!prefersReduced && matchMedia('(pointer: fine)').matches) {
+  const dot = document.getElementById('cursorDot');
+  const ringEl = document.getElementById('cursorRing');
+  if (dot && ringEl) {
+    let mx = -100, my = -100, rx = -100, ry = -100, started = false;
+    addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = `${mx}px`;
+      dot.style.top = `${my}px`;
+      if (!started) {
+        rx = mx; ry = my; started = true;
+        document.body.classList.add('cursor-on');
+      }
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => document.body.classList.remove('cursor-on'));
+    document.addEventListener('mouseenter', () => { if (started) document.body.classList.add('cursor-on'); });
+
+    const loop = () => {
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      ringEl.style.left = `${rx}px`;
+      ringEl.style.top = `${ry}px`;
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+
+    document.querySelectorAll('a,button,.vcard,.r-chip,.bridge-node').forEach(el => {
+      el.addEventListener('pointerenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('pointerleave', () => document.body.classList.remove('cursor-hover'));
+    });
+  }
+}
+
+// Sticky header, top progress bar & circular back-to-top ring
 const hdr = document.querySelector('header');
 const scrollBar = document.getElementById('scrollBar');
 const tt = document.querySelector('.totop');
@@ -50,7 +151,7 @@ onScroll();
 
 tt.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
-// mobile menu
+// Mobile menu
 const burger = document.querySelector('.burger');
 const menu = document.getElementById('menu');
 const closeMenu = () => {
@@ -62,9 +163,8 @@ burger.addEventListener('click', () => {
   burger.setAttribute('aria-expanded', String(open));
 });
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
-addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
-// active nav section highlight
+// Active nav section highlight
 const navLinks = [...menu.querySelectorAll('a[href^="#"]')].filter(a => !a.classList.contains('btn'));
 const tracked = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 const navIO = new IntersectionObserver(entries => {
@@ -75,7 +175,7 @@ const navIO = new IntersectionObserver(entries => {
 }, { rootMargin: '-38% 0px -52% 0px' });
 tracked.forEach(sec => navIO.observe(sec));
 
-// reveal on scroll with subtle stagger
+// Scroll reveal
 const rvEls = [...document.querySelectorAll('.rv')];
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
@@ -86,7 +186,7 @@ const io = new IntersectionObserver(entries => {
 }, { threshold: 0.12 });
 rvEls.forEach(el => io.observe(el));
 
-// venture spotlight glow following cursor
+// Card cursor spotlight & subtle medallion parallax
 if (!prefersReduced) {
   document.querySelectorAll('.vcard').forEach(card => {
     card.addEventListener('pointermove', e => {
@@ -96,29 +196,40 @@ if (!prefersReduced) {
     });
   });
 
-  // gentle parallax tilt on hero emblem
   const stage = document.getElementById('orbitStage');
   if (stage && matchMedia('(pointer: fine)').matches) {
     stage.addEventListener('pointermove', e => {
       const r = stage.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
       const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-      stage.style.transform = `translate3d(${dx * 10}px, ${dy * 10}px, 0)`;
+      stage.style.transform = `translate3d(${dx * 11}px, ${dy * 11}px, 0)`;
     });
     stage.addEventListener('pointerleave', () => { stage.style.transform = ''; });
   }
 }
 
-// ventures filter tabs
+// Ventures filter tabs with animated sliding gold thumb
 const filterBtns = [...document.querySelectorAll('.f-btn')];
+const filterThumb = document.getElementById('filterThumb');
 const vcards = [...document.querySelectorAll('.vcard')];
 const vGrid = document.querySelector('.ventures-grid');
+
+const moveThumb = activeBtn => {
+  if (!filterThumb || !activeBtn) return;
+  filterThumb.style.width = `${activeBtn.offsetWidth}px`;
+  filterThumb.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+};
+
 const applyFilter = cat => {
+  let activeBtn = null;
   filterBtns.forEach(b => {
     const on = b.dataset.filter === cat;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', String(on));
+    if (on) activeBtn = b;
   });
+  moveThumb(activeBtn);
+
   let nonFutureVisible = 0;
   vcards.forEach(card => {
     const match = cat === 'all' || card.dataset.cat === cat || card.dataset.cat === 'future';
@@ -130,16 +241,68 @@ const applyFilter = cat => {
   });
   if (vGrid) vGrid.classList.toggle('single-match', nonFutureVisible === 1);
 };
-filterBtns.forEach(btn => btn.addEventListener('click', () => applyFilter(btn.dataset.filter)));
 
-// footer venture links apply matching filter
+filterBtns.forEach(btn => btn.addEventListener('click', () => applyFilter(btn.dataset.filter)));
+addEventListener('resize', () => moveThumb(filterBtns.find(b => b.classList.contains('active'))), { passive: true });
+requestAnimationFrame(() => moveThumb(filterBtns.find(b => b.classList.contains('active'))));
+
 document.querySelectorAll('[data-jump-cat]').forEach(link => {
   link.addEventListener('click', () => applyFilter(link.dataset.jumpCat));
 });
 
-// contact form role chips sync + venture inquiry prefill
+// Venture quick-view luxury modal
+const modal = document.getElementById('ventureModal');
+const vmNum = document.getElementById('vmNum');
+const vmSector = document.getElementById('vmSector');
+const vmTitle = document.getElementById('vmTitle');
+const vmDesc = document.getElementById('vmDesc');
+const vmPoints = document.getElementById('vmPoints');
+const vmCta = document.getElementById('vmCta');
+
+const closeModal = () => {
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+};
+
+const openModal = id => {
+  const v = VENTURES[id];
+  if (!v || !modal) return;
+  vmNum.textContent = v.num;
+  vmSector.textContent = v.sector;
+  vmTitle.textContent = v.name;
+  vmDesc.textContent = v.desc;
+  vmPoints.innerHTML = '';
+  v.points.forEach(pt => {
+    const li = document.createElement('li');
+    li.textContent = pt;
+    vmPoints.appendChild(li);
+  });
+  vmCta.dataset.venture = v.name;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+};
+
+document.querySelectorAll('[data-open-venture]').forEach(btn => {
+  btn.addEventListener('click', () => openModal(btn.dataset.openVenture));
+});
+document.querySelectorAll('[data-close-modal]').forEach(el => {
+  el.addEventListener('click', closeModal);
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeMenu();
+    closeModal();
+  }
+});
+
+// Contact form role chips sync + venture inquiry prefill
 const form = document.getElementById('contactForm');
 const msg = document.getElementById('formMsg');
+const submitBtn = document.getElementById('submitBtn');
+const btnLabel = submitBtn.querySelector('.btn-label');
 const roleSelect = form.elements.role;
 const roleChips = [...document.querySelectorAll('.r-chip')];
 
@@ -150,27 +313,39 @@ const setRole = value => {
 roleChips.forEach(chip => chip.addEventListener('click', () => setRole(chip.dataset.pickRole)));
 roleSelect.addEventListener('change', () => setRole(roleSelect.value));
 
-document.querySelectorAll('[data-venture]').forEach(link => {
-  link.addEventListener('click', () => {
-    const venture = link.dataset.venture;
-    if (link.dataset.role) setRole(link.dataset.role);
-    if (!form.elements.msg.value.trim()) {
-      form.elements.msg.value = `Hi The Convoys Group team, I would like to connect regarding ${venture}.`;
-    }
-    setTimeout(() => form.elements.name.focus({ preventScroll: true }), 450);
-  });
-});
+const prefillVenture = (venture, role) => {
+  if (role) setRole(role);
+  if (venture && !form.elements.msg.value.trim()) {
+    form.elements.msg.value = `Hi The Convoys Group team, I would like to connect regarding ${venture}.`;
+  }
+  setTimeout(() => form.elements.name.focus({ preventScroll: true }), 450);
+};
 
-// contact form: instant thank-you, email sent in the background
+document.querySelectorAll('[data-venture]').forEach(link => {
+  link.addEventListener('click', () => prefillVenture(link.dataset.venture, link.dataset.role));
+});
+if (vmCta) {
+  vmCta.addEventListener('click', () => prefillVenture(vmCta.dataset.venture));
+}
+
+const showFormMsg = (type, text) => {
+  msg.className = type;
+  const icon = type === 'ok'
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
+  msg.innerHTML = icon + '<span></span>';
+  msg.querySelector('span').textContent = text;
+};
+
+// Contact form submit -> Google Apps Script Web App
 form.addEventListener('submit', e => {
   e.preventDefault();
-  if (form._honey.value) return; // spam trap
+  if (form._honey.value) return;
 
   const name = form.elements.name.value.trim();
   const email = form.elements.email.value.trim();
   if (!name || !/^\S+@\S+\.\S+$/.test(email)) {
-    msg.className = 'err';
-    msg.textContent = 'Please enter your name and a valid email address.';
+    showFormMsg('err', 'Please enter your name and a valid email address.');
     return;
   }
 
@@ -182,12 +357,12 @@ form.addEventListener('submit', e => {
     message: form.elements.msg.value.trim()
   };
 
-  const btn = form.querySelector('button');
-  btn.disabled = true;
-  msg.className = 'ok';
-  msg.textContent = 'Sending your message...';
+  submitBtn.disabled = true;
+  submitBtn.classList.add('loading');
+  btnLabel.textContent = 'Sending...';
+  msg.className = '';
+  msg.innerHTML = '';
 
-  // Send URLSearchParams (simple CORS POST — no preflight on Google Apps Script)
   const params = new URLSearchParams(data);
   fetch(CONFIG.appsScriptUrl, {
     method: 'POST',
@@ -202,16 +377,16 @@ form.addEventListener('submit', e => {
       if (res && res.ok === false) throw new Error(res.error || 'Apps Script error');
       form.reset();
       setRole('Entrepreneur');
-      msg.className = 'ok';
-      msg.textContent = 'Thank you! Your message has been sent. We will get back to you soon.';
+      showFormMsg('ok', 'Thank you! Your message has been sent. We will get back to you soon.');
     })
     .catch(err => {
       console.error('Form submit error:', err);
-      msg.className = 'err';
-      msg.textContent = 'Could not send message (' + (err && err.message ? err.message : 'network error') + '). Please check Apps Script deployment access and try again.';
+      showFormMsg('err', 'Could not send message (' + (err && err.message ? err.message : 'network error') + '). Please check Apps Script deployment access and try again.');
     })
     .finally(() => {
-      setTimeout(() => { btn.disabled = false; }, 1200);
+      submitBtn.classList.remove('loading');
+      btnLabel.textContent = 'Send message';
+      setTimeout(() => { submitBtn.disabled = false; }, 900);
     });
 });
 
