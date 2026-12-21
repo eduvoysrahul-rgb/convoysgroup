@@ -129,12 +129,15 @@ if (!prefersReduced && matchMedia('(pointer: fine)').matches) {
   }
 }
 
-// Sticky header, top progress bar & circular back-to-top ring
+// Sticky header, top progress bar, circular back-to-top ring & subtle scroll parallax
 const hdr = document.querySelector('header');
 const scrollBar = document.getElementById('scrollBar');
 const tt = document.querySelector('.totop');
 const ring = document.getElementById('ringProgress');
 const ringLen = 2 * Math.PI * 22;
+const heroGlow = document.getElementById('heroGlow');
+const footerWm = document.getElementById('footerWatermark');
+const railDots = [...document.querySelectorAll('.cr-dot')];
 
 const onScroll = () => {
   const y = scrollY;
@@ -145,6 +148,18 @@ const onScroll = () => {
   if (scrollBar) scrollBar.style.width = `${(pct * 100).toFixed(2)}%`;
   if (ring) ring.style.strokeDashoffset = `${(ringLen * (1 - pct)).toFixed(2)}`;
   tt.classList.toggle('show', y > 520);
+
+  if (!prefersReduced) {
+    if (heroGlow && y < 1200) heroGlow.style.transform = `translate3d(0, ${(y * 0.14).toFixed(1)}px, 0)`;
+    if (footerWm) {
+      const distBottom = max - y;
+      if (distBottom < 700) footerWm.style.transform = `translateX(-50%) translateY(${(distBottom * 0.06).toFixed(1)}px)`;
+    }
+  }
+
+  if (y < 260 && railDots.length) {
+    railDots.forEach(d => d.classList.toggle('active', d.dataset.sec === 'top'));
+  }
 };
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
@@ -164,13 +179,14 @@ burger.addEventListener('click', () => {
 });
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 
-// Active nav section highlight
+// Active nav & chapter rail section highlight
 const navLinks = [...menu.querySelectorAll('a[href^="#"]')].filter(a => !a.classList.contains('btn'));
 const tracked = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 const navIO = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (!entry.isIntersecting) return;
     navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${entry.target.id}`));
+    railDots.forEach(d => d.classList.toggle('active', d.dataset.sec === entry.target.id));
   });
 }, { rootMargin: '-38% 0px -52% 0px' });
 tracked.forEach(sec => navIO.observe(sec));
@@ -205,6 +221,19 @@ if (!prefersReduced) {
       stage.style.transform = `translate3d(${dx * 11}px, ${dy * 11}px, 0)`;
     });
     stage.addEventListener('pointerleave', () => { stage.style.transform = ''; });
+  }
+
+  // Tactile magnetic micro-lift on primary CTA buttons & theme toggle
+  if (matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.btn.solid, .theme-toggle').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) * 0.14;
+        const y = (e.clientY - (r.top + r.height / 2)) * 0.14;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${(y - 1.5).toFixed(1)}px, 0)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
   }
 }
 

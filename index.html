@@ -30,6 +30,16 @@
 <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+
+<!-- Discreet luxury chapter rail (wide desktop only) -->
+<aside class="chapter-rail" aria-label="Section navigation">
+ <a href="#top" class="cr-dot active" data-sec="top" aria-label="Top"><span>Intro</span></a>
+ <a href="#about" class="cr-dot" data-sec="about" aria-label="About"><span>01</span></a>
+ <a href="#ventures" class="cr-dot" data-sec="ventures" aria-label="Ventures"><span>02</span></a>
+ <a href="#vision" class="cr-dot" data-sec="vision" aria-label="Vision"><span>03</span></a>
+ <a href="#contact" class="cr-dot" data-sec="contact" aria-label="Contact"><span>04</span></a>
+</aside>
+
 <a class="skip" href="#about">Skip to content</a>
 
 <header id="top">
@@ -64,8 +74,12 @@
 <main>
 <section class="hero" aria-labelledby="hero-title">
  <div class="hero-grid-bg" aria-hidden="true"></div>
- <div class="hero-glow" aria-hidden="true"></div>
+ <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
  <div class="hero-vignette" aria-hidden="true"></div>
+ <div class="hero-motes" aria-hidden="true">
+  <i class="mote m1"></i><i class="mote m2"></i><i class="mote m3"></i>
+  <i class="mote m4"></i><i class="mote m5"></i><i class="mote m6"></i>
+ </div>
  <div class="wrap hero-inner">
   <div class="hero-copy">
    <p class="eyebrow hero-stagger">
@@ -517,7 +531,7 @@
   <i class="diamond sm"></i>
   <span class="fc-line"></span>
  </div>
- <div class="footer-watermark" aria-hidden="true">CONVOYS</div>
+ <div class="footer-watermark" id="footerWatermark" aria-hidden="true">CONVOYS</div>
  <div class="wrap">
   <div class="fgrid">
    <div class="fbrand">
